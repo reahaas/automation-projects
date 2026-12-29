@@ -124,6 +124,26 @@ h2 { margin: 0; font-size: 1.9rem; }
 }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
 
+/* ---------- Test patterns ---------- */
+.patterns {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.patterns li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: .3rem .8rem;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: help;
+}
+.patterns li:hover { border-color: var(--accent); color: var(--accent); }
+
 /* ---------- Pyramid ---------- */
 .pyramid { margin: 1.5rem 0 0; }
 .pyramid svg { width: 100%; height: auto; display: block; }

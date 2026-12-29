@@ -65,6 +65,17 @@
         <figure class="pyramid" data-highlight="e2e" aria-label="Test pyramid: E2E / system layer highlighted"></figure>
       </div>
 
+      <h3 class="label">Test patterns</h3>
+      <ul class="patterns">
+        <li title="Compare tonight's DB snapshot against a known-good baseline instead of hand-written assertions">Golden master / snapshot</li>
+        <li title="A fixed PCAP of real traffic is the input, so every run is reproducible">Record &amp; replay</li>
+        <li title="Coverage grows by adding traffic recordings, not by writing code">Data-driven</li>
+        <li title="Report what was added or is missing, not just pass/fail">Differential / baseline</li>
+        <li title="Test only through inputs (traffic) and outputs (detections)">Black-box</li>
+        <li title="Reviewed intended changes become the new baseline">Baseline approval</li>
+        <li title="Nightly run keeps the feedback loop to one day">Scheduled regression</li>
+      </ul>
+
       <h3 class="label">How it works</h3>
       <figure class="diagram">
         <svg viewBox="0 0 760 240" role="img" aria-label="Regression diagram: a PCAP is replayed into the product nightly; the resulting DB snapshot is compared with the previous night's snapshot to produce a report of host types, alert types, and added or missing detections">
@@ -136,6 +147,16 @@
         </div>
         <figure class="pyramid" data-highlight="env" aria-label="Test pyramid: environment layer under the pyramid highlighted"></figure>
       </div>
+
+      <h3 class="label">Test patterns</h3>
+      <ul class="patterns">
+        <li title="Verify the environment is ready before doing the real work">Precondition / readiness check</li>
+        <li title="Stop at the first failing layer instead of running an installation that will fail">Fail fast</li>
+        <li title="Ping, DNS, TLS, health follow the network stack, so each failure points to one layer">Layered diagnostics</li>
+        <li title="Quick, shallow checks that answer &quot;is it alive?&quot;">Smoke testing</li>
+        <li title="Every failure says what to check or enable">Actionable failures</li>
+        <li title="Find environment problems before installation, not during it">Shift-left (ops)</li>
+      </ul>
 
       <h3 class="label">How it works</h3>
       <figure class="diagram">
@@ -215,6 +236,21 @@
         </div>
         <figure class="pyramid" data-highlight="component" aria-label="Test pyramid: component layer highlighted"></figure>
       </div>
+
+      <h3 class="label">Test patterns</h3>
+      <ul class="patterns">
+        <li title="One service with its own dependencies, and no shared environment">Hermetic / isolated tests</li>
+        <li title="Real Postgres, Neo4j, Redis, Kafka and RabbitMQ in Docker instead of mocks">Real deps in containers</li>
+        <li title="LocalStack stands in for AWS services">Service virtualization</li>
+        <li title="Fill test data, trigger by API or queue message, then check the response, output queue or DB">Arrange–Act–Assert</li>
+        <li title="Test through the service's public inputs and outputs">Boundary / contract-style</li>
+        <li title="Wait for output messages with polling and timeouts">Async / event-driven testing</li>
+        <li title="A known data state is set up before each test">Test data management</li>
+        <li title="Runs on the developer laptop before merge">Shift-left</li>
+        <li title="Moves coverage from slow E2E tests to faster component tests">Pyramid balance</li>
+        <li title="The same tests run locally and in CI">CI quality gate</li>
+        <li title="Docker layer caching for fast feedback">Build optimization</li>
+      </ul>
 
       <h3 class="label">How it works</h3>
       <figure class="diagram">
@@ -304,6 +340,18 @@
         </div>
         <figure class="pyramid" data-highlight="e2e,integration,after" aria-label="Test pyramid: post-run analysis of the upper layers highlighted"></figure>
       </div>
+
+      <h3 class="label">Test patterns</h3>
+      <ul class="patterns">
+        <li title="Each failure is classified as a test issue, flaky test, product bug, or expected new behavior">Automated failure triage</li>
+        <li title="One root cause becomes one issue instead of N failed tests">Root-cause clustering</li>
+        <li title="Separate a shared dependency failure from separate failures">Cascading-failure detection</li>
+        <li title="Use results across runs, not just the last one">Flaky detection from history</li>
+        <li title="Join test logs with product and infra logs">Observability correlation</li>
+        <li title="Fix PR, rerun the failed tests, attach evidence">Closed-loop remediation</li>
+        <li title="Fixes go through a PR review, never silent changes">Tests as code + review</li>
+        <li title="Match to existing tickets, open new ones, verify and close fixed ones">Defect lifecycle tracking</li>
+      </ul>
 
       <h3 class="label">How it works</h3>
       <figure class="diagram">
