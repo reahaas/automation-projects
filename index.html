@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automation Projects</title>
+  <meta name="description" content="Test and infrastructure automation projects I designed, built and owned.">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Shared arrowhead for all diagrams -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Portfolio</p>
+      <h1>Automation Projects</h1>
+      <p class="lede">
+        Four automation systems I designed, built and owned end to end: product
+        regression, customer environment readiness, service-level component testing,
+        and AI-driven analysis of nightly test results.
+      </p>
+      <ul class="stack" aria-label="Tech stack">
+        <li>Python</li><li>Bash</li><li>Docker</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs" role="tablist" aria-label="Projects">
+      <button role="tab" id="tab-regression" aria-controls="regression" aria-selected="true"><span class="num">01</span> Regression Framework</button>
+      <button role="tab" id="tab-network" aria-controls="network" aria-selected="false" tabindex="-1"><span class="num">02</span> Connectivity Checker</button>
+      <button role="tab" id="tab-component" aria-controls="component" aria-selected="false" tabindex="-1"><span class="num">03</span> Component Tests</button>
+      <button role="tab" id="tab-atp" aria-controls="atp" aria-selected="false" tabindex="-1"><span class="num">04</span> AI Test Analysis</button>
+    </div>
+
+    <!-- ===================== 1. Regression framework ===================== -->
+    <section class="project" id="regression" role="tabpanel" aria-labelledby="tab-regression">
+      <h2>Regression Framework</h2>
+      <p class="tagline">Nightly detection regression for the SCADAfence product, based on recorded industrial network traffic.</p>
+
+      <h3 class="label">The problem</h3>
+      <p>There was no general way to check for regressions in what the system detects.
+        A change could silently stop the product from identifying a host type or raising
+        an alert, and nobody would notice until a customer did.</p>
+
+      <div class="split">
+        <div>
+          <h3 class="label">Automation type</h3>
+          <p><strong>System-level, data-driven regression (baseline comparison).</strong>
+            The full product processes a fixed PCAP recording of industrial network traffic.
+            The database it produces is snapshotted and compared with the previous night's
+            snapshot, and any difference in detection is flagged.</p>
+          <h3 class="label">Place in the test pyramid</h3>
+          <p>The <strong>top, system / E2E</strong>. It runs the whole product on realistic traffic
+            and checks its main output, what was detected, rather than the internal code paths.</p>
+        </div>
+        <figure class="pyramid" data-highlight="e2e" aria-label="Test pyramid: E2E / system layer highlighted"></figure>
+      </div>
+
+      <h3 class="label">How it works</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 760 240" role="img" aria-label="Regression diagram: a PCAP is replayed into the product nightly; the resulting DB snapshot is compared with the previous night's snapshot to produce a report of host types, alert types, and added or missing detections">
+          <rect class="node" x="10" y="92" width="120" height="56" rx="8"/>
+          <text class="t" x="70" y="116">PCAP</text>
+          <text class="s" x="70" y="135">industrial traffic</text>
+
+          <rect class="node accent" x="160" y="92" width="140" height="56" rx="8"/>
+          <text class="t" x="230" y="116">Product run</text>
+          <text class="s" x="230" y="135">nightly · Docker</text>
+
+          <rect class="node accent" x="345" y="45" width="140" height="56" rx="8"/>
+          <text class="t" x="415" y="69">DB snapshot</text>
+          <text class="s" x="415" y="88">tonight</text>
+
+          <rect class="node" x="345" y="145" width="140" height="56" rx="8"/>
+          <text class="t" x="415" y="169">DB snapshot</text>
+          <text class="s" x="415" y="188">previous night</text>
+
+          <rect class="node accent" x="520" y="92" width="100" height="56" rx="8"/>
+          <text class="t" x="570" y="125">Compare</text>
+
+          <rect class="node ok" x="650" y="50" width="100" height="140" rx="8"/>
+          <text class="t" x="700" y="76">Report</text>
+          <text class="s" x="700" y="106">hosts by type</text>
+          <text class="s" x="700" y="132">alerts by type</text>
+          <text class="s" x="700" y="158">added / missing</text>
+
+          <path class="line" d="M130 120 H160" marker-end="url(#arrow)"/>
+          <path class="line" d="M300 120 H322 V73 H345" marker-end="url(#arrow)"/>
+          <path class="line" d="M485 73 H502 V120 H520" marker-end="url(#arrow)"/>
+          <path class="line" d="M485 173 H502 V120"/>
+          <path class="line" d="M620 120 H650" marker-end="url(#arrow)"/>
+          <path class="line dashed" d="M415 101 V145" marker-end="url(#arrow)"/>
+          <text class="s l" x="422" y="128">next baseline</text>
+        </svg>
+      </figure>
+
+      <div class="grid">
+        <article class="card"><h4>Data</h4><p>A PCAP recording of real industrial network traffic, replayed the same way every night.</p></article>
+        <article class="card"><h4>Run system</h4><p>A nightly run of the full product on the PCAP that produces a DB snapshot.</p></article>
+        <article class="card"><h4>Results analysis</h4><p>Counts and diffs of detected host types and alert types, with added and missing detections flagged.</p></article>
+      </div>
+      <p class="impact"><strong>Impact:</strong> <span class="todo">add outcome / numbers (e.g. regressions caught before release)</span></p>
+    </section>
+
+    <!-- ===================== 2. Network connectivity checker ===================== -->
+    <section class="project" id="network" role="tabpanel" aria-labelledby="tab-network" hidden>
+      <h2>Network Connectivity Checker</h2>
+      <p class="tagline">A customer-run readiness check that must pass before an on-prem installation or upgrade.</p>
+
+      <h3 class="label">The problem</h3>
+      <p>On-prem installations at customer sites failed because of the customer's own network:
+        blocked ports, DNS issues, TLS interception, unreachable services. These problems
+        were found halfway through an installation and debugged remotely.</p>
+
+      <div class="split">
+        <div>
+          <h3 class="label">Automation type</h3>
+          <p><strong>Environment readiness / pre-installation validation.</strong>
+            A tool the customer runs on their site. It checks connectivity layer by layer
+            (IP reachability, DNS, TLS, service health). It is a required precondition for
+            installation, and when a check fails it gives clear instructions on what to
+            check or enable in the network.</p>
+          <h3 class="label">Place in the test pyramid</h3>
+          <p><strong>Below the pyramid.</strong> It does not test the product code. It validates the
+            <em>environment</em> the product will run in, at the customer's site, before anything
+            is installed.</p>
+        </div>
+        <figure class="pyramid" data-highlight="env" aria-label="Test pyramid: environment layer under the pyramid highlighted"></figure>
+      </div>
+
+      <h3 class="label">How it works</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 760 240" role="img" aria-label="Connectivity checker diagram: the customer runs ping, DNS, TLS and health checks; if all pass the installation proceeds, otherwise a report with fix instructions is produced and the customer reruns after fixing">
+          <rect class="node" x="10" y="40" width="115" height="56" rx="8"/>
+          <text class="t" x="67" y="64">Customer</text>
+          <text class="s" x="67" y="83">before install</text>
+
+          <rect class="group" x="140" y="20" width="445" height="96" rx="10"/>
+          <rect class="node" x="150" y="40" width="95" height="56" rx="8"/>
+          <text class="t" x="197" y="64">Ping IP</text>
+          <text class="s" x="197" y="83">reachable</text>
+          <rect class="node" x="260" y="40" width="95" height="56" rx="8"/>
+          <text class="t" x="307" y="64">DNS</text>
+          <text class="s" x="307" y="83">resolves</text>
+          <rect class="node" x="370" y="40" width="95" height="56" rx="8"/>
+          <text class="t" x="417" y="64">TLS</text>
+          <text class="s" x="417" y="83">handshake</text>
+          <rect class="node" x="480" y="40" width="95" height="56" rx="8"/>
+          <text class="t" x="527" y="64">Health</text>
+          <text class="s" x="527" y="83">services up</text>
+
+          <rect class="node ok" x="610" y="40" width="140" height="56" rx="8"/>
+          <text class="t" x="680" y="64">Install / upgrade</text>
+          <text class="s" x="680" y="83">precondition met</text>
+
+          <path class="line" d="M125 68 H150" marker-end="url(#arrow)"/>
+          <path class="line" d="M245 68 H260" marker-end="url(#arrow)"/>
+          <path class="line" d="M355 68 H370" marker-end="url(#arrow)"/>
+          <path class="line" d="M465 68 H480" marker-end="url(#arrow)"/>
+          <path class="line" d="M575 68 H610" marker-end="url(#arrow)"/>
+          <text class="s ok-text" x="597" y="58">pass</text>
+
+          <path class="line dashed fail-line" d="M197 96 V135 M307 96 V135 M417 96 V135 M527 96 V135 M197 135 H527"/>
+          <path class="line dashed fail-line" d="M362 135 V160" marker-end="url(#arrow)"/>
+          <text class="s fail-text" x="548" y="139">fail</text>
+          <rect class="node fail" x="252" y="160" width="220" height="56" rx="8"/>
+          <text class="t" x="362" y="184">Report + fix steps</text>
+          <text class="s" x="362" y="203">what to check / enable</text>
+
+          <path class="line dashed" d="M252 188 H67 V96" marker-end="url(#arrow)"/>
+          <text class="s" x="160" y="207">fix network, rerun</text>
+        </svg>
+      </figure>
+
+      <div class="grid">
+        <article class="card"><h4>Layered checks</h4><p>Ping → DNS → TLS → health, so the first failing layer shows exactly where the problem is.</p></article>
+        <article class="card"><h4>Installation gate</h4><p>Must pass before an installation or upgrade, so network problems are fixed before they break an installation.</p></article>
+        <article class="card"><h4>Fix instructions</h4><p>The report tells the customer's IT what to check or enable, so they can fix it without a support call.</p></article>
+      </div>
+      <p class="impact"><strong>Impact:</strong> <span class="todo">add outcome / numbers (e.g. fewer failed installs, less support time)</span></p>
+    </section>
+
+    <!-- ===================== 3. Component tests ===================== -->
+    <section class="project" id="component" role="tabpanel" aria-labelledby="tab-component" hidden>
+      <h2>Component Tests</h2>
+      <p class="tagline">Test a single microservice against real dependencies, on a laptop or in CI.</p>
+
+      <h3 class="label">The problem</h3>
+      <p>New service code could only be checked in a shared environment, after merge or deploy.
+        Validation was slow, developers waited on each other for the shared environment, and
+        bugs were found late.</p>
+
+      <div class="split">
+        <div>
+          <h3 class="label">Automation type</h3>
+          <p><strong>Service-level component testing.</strong>
+            A "component" is one service in the multi-service architecture. Its real dependencies
+            (databases, queues, AWS services) run locally in Docker and are filled with test
+            data. Then the service is triggered through its API or a queue message, and the
+            test waits for the expected output: an API response, a message on its output
+            queue, or a result in the DB.</p>
+          <h3 class="label">Place in the test pyramid</h3>
+          <p>The <strong>middle, component layer</strong>. It covers more than unit tests, with real
+            infrastructure and real inputs and outputs, but it is isolated to one service and fast
+            enough to run before merge (shift-left).</p>
+        </div>
+        <figure class="pyramid" data-highlight="component" aria-label="Test pyramid: component layer highlighted"></figure>
+      </div>
+
+      <h3 class="label">How it works</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 760 270" role="img" aria-label="Component test diagram: the test seeds data into a local Docker Compose environment with Postgres, Neo4j, Redis, Kafka, RabbitMQ and LocalStack, triggers the service under test by API or queue message, and asserts the response, output message or DB result. Runs on a developer laptop and in CI">
+          <!-- Test flow -->
+          <rect class="node" x="10" y="100" width="120" height="96" rx="8"/>
+          <text class="t" x="70" y="124">Test flow</text>
+          <text class="s" x="70" y="148">1 · seed data</text>
+          <text class="s" x="70" y="166">2 · trigger</text>
+          <text class="s" x="70" y="184">3 · assert</text>
+
+          <!-- Service -->
+          <rect class="node accent" x="260" y="100" width="150" height="96" rx="8"/>
+          <text class="t" x="335" y="138">Service</text>
+          <text class="s" x="335" y="157">under test</text>
+          <text class="s" x="335" y="175">cached Docker build</text>
+
+          <path class="line" d="M130 130 H260" marker-end="url(#arrow)"/>
+          <text class="s" x="195" y="122">API / queue msg</text>
+          <path class="line" d="M260 170 H130" marker-end="url(#arrow)"/>
+          <text class="s" x="195" y="188">response / output</text>
+          <text class="s" x="195" y="203">queue / DB result</text>
+
+          <!-- Seed data -->
+          <path class="line dashed" d="M70 100 V62 H450" marker-end="url(#arrow)"/>
+          <text class="s" x="260" y="55">seed test data</text>
+
+          <!-- Local env -->
+          <rect class="group" x="450" y="16" width="300" height="236" rx="10"/>
+          <text class="gl" x="600" y="38">Local env · Docker Compose</text>
+
+          <text class="s l" x="468" y="62">Databases</text>
+          <rect class="node chip" x="468" y="70" width="86" height="32" rx="6"/><text class="s" x="511" y="90">Postgres</text>
+          <rect class="node chip" x="560" y="70" width="86" height="32" rx="6"/><text class="s" x="603" y="90">Neo4j</text>
+          <rect class="node chip" x="652" y="70" width="86" height="32" rx="6"/><text class="s" x="695" y="90">Redis</text>
+
+          <text class="s l" x="468" y="130">Queues</text>
+          <rect class="node chip" x="468" y="138" width="86" height="32" rx="6"/><text class="s" x="511" y="158">Kafka</text>
+          <rect class="node chip" x="560" y="138" width="86" height="32" rx="6"/><text class="s" x="603" y="158">RabbitMQ</text>
+
+          <text class="s l" x="468" y="198">Cloud · LocalStack</text>
+          <rect class="node chip" x="468" y="206" width="132" height="32" rx="6"/><text class="s" x="534" y="226">Secrets Manager</text>
+          <rect class="node chip" x="606" y="206" width="132" height="32" rx="6"/><text class="s" x="672" y="226">Storage (S3)</text>
+
+          <path class="line" d="M410 148 H450" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+          <!-- Where it runs -->
+          <rect class="node ok" x="10" y="222" width="190" height="36" rx="8"/>
+          <text class="s strong" x="105" y="245">Developer laptop · pre-merge</text>
+          <rect class="node ok" x="220" y="222" width="190" height="36" rx="8"/>
+          <text class="s strong" x="315" y="245">CI pipeline</text>
+        </svg>
+      </figure>
+
+      <div class="grid">
+        <article class="card"><h4>Local environment</h4><p>Docker Compose with Postgres, Neo4j, Redis, Kafka and RabbitMQ, plus LocalStack for AWS services (Secrets Manager, storage).</p></article>
+        <article class="card"><h4>Fast startup</h4><p>Docker layer caching and a faster environment startup to cut build and run time.</p></article>
+        <article class="card"><h4>Developer adoption</h4><p>Rolled out gradually through a champion developer in each team. Each service that was supported made the next one easier to adopt.</p></article>
+        <article class="card"><h4>Parallel work</h4><p>Developers check their code before merging or deploying to a shared environment, which shortens feature validation and lets them work in parallel.</p></article>
+      </div>
+      <p class="impact"><strong>Impact:</strong> <span class="todo">add outcome / numbers (e.g. services covered, teams adopted, validation time before → after)</span></p>
+    </section>
+
+    <!-- ===================== 4. AI nightly test analysis ===================== -->
+    <section class="project" id="atp" role="tabpanel" aria-labelledby="tab-atp" hidden>
+      <h2>AI Nightly Test Analysis</h2>
+      <p class="tagline">An agentic flow that investigates nightly failures, finds root causes, and fixes test issues.</p>
+
+      <h3 class="label">The problem</h3>
+      <p>Every morning someone had to go through the nightly report by hand: work out which
+        failures were real bugs and which were caused by one broken dependency, spot flaky
+        tests, check the ticket system for existing issues, and fix broken tests. This took
+        a lot of time and was done inconsistently.</p>
+
+      <div class="split">
+        <div>
+          <h3 class="label">Automation type</h3>
+          <p><strong>Post-run analysis, mostly agentic AI with some scripted automation.</strong>
+            An AI agent has <em>skills</em> that define how to get each data source, how to
+            investigate, and how to fix and rerun tests. It cross-checks the test report with
+            logs, code, test history and the ticket system, then groups failures by their
+            actual root cause.</p>
+          <h3 class="label">Place in the test pyramid</h3>
+          <p><strong>Beside the pyramid</strong>, as a post-run stage. It does not test the product
+            itself. It handles the output of the nightly runs from the upper layers, where failures
+            are the most costly to investigate.</p>
+        </div>
+        <figure class="pyramid" data-highlight="e2e,integration,after" aria-label="Test pyramid: post-run analysis of the upper layers highlighted"></figure>
+      </div>
+
+      <h3 class="label">How it works</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 760 320" role="img" aria-label="AI analysis diagram: inputs (nightly report, test, product and infra logs, test and product code, test history, ticket system) go to an AI agent with skills that maps failures, separates shared dependency failures, clusters by root cause, matches tickets and classifies; outputs are a classification, ticket updates, and a fix PR with a rerun and evidence">
+          <!-- Inputs -->
+          <text class="gl" x="85" y="20">Inputs</text>
+          <rect class="node chip" x="10" y="30"  width="150" height="28" rx="6"/><text class="s" x="85" y="48">Nightly report</text>
+          <rect class="node chip" x="10" y="64"  width="150" height="28" rx="6"/><text class="s" x="85" y="82">Test logs</text>
+          <rect class="node chip" x="10" y="98"  width="150" height="28" rx="6"/><text class="s" x="85" y="116">Product logs</text>
+          <rect class="node chip" x="10" y="132" width="150" height="28" rx="6"/><text class="s" x="85" y="150">Infra / env logs</text>
+          <rect class="node chip" x="10" y="166" width="150" height="28" rx="6"/><text class="s" x="85" y="184">Test code</text>
+          <rect class="node chip" x="10" y="200" width="150" height="28" rx="6"/><text class="s" x="85" y="218">Product code</text>
+          <rect class="node chip" x="10" y="234" width="150" height="28" rx="6"/><text class="s" x="85" y="252">Test history</text>
+          <rect class="node chip" x="10" y="268" width="150" height="28" rx="6"/><text class="s" x="85" y="286">Ticket system</text>
+          <path class="line" d="M160 44 H172 M160 282 H172 M172 44 V282"/>
+          <path class="line" d="M172 163 H200" marker-end="url(#arrow)"/>
+
+          <!-- Agent -->
+          <rect class="group" x="200" y="30" width="300" height="266" rx="10"/>
+          <text class="gl" x="350" y="52">AI agent + skills</text>
+          <rect class="node accent" x="220" y="64"  width="260" height="36" rx="8"/><text class="t sm" x="350" y="87">1 · Map failed tests</text>
+          <rect class="node accent" x="220" y="110" width="260" height="36" rx="8"/><text class="t sm" x="350" y="133">2 · Find shared dependency failure</text>
+          <rect class="node accent" x="220" y="156" width="260" height="36" rx="8"/><text class="t sm" x="350" y="179">3 · Cluster by root cause</text>
+          <rect class="node accent" x="220" y="202" width="260" height="36" rx="8"/><text class="t sm" x="350" y="225">4 · Match open tickets</text>
+          <rect class="node accent" x="220" y="248" width="260" height="36" rx="8"/><text class="t sm" x="350" y="271">5 · Classify each issue</text>
+          <path class="line" d="M350 100 V110 M350 146 V156 M350 192 V202 M350 238 V248"/>
+
+          <!-- Outputs -->
+          <rect class="node" x="540" y="30" width="210" height="116" rx="8"/>
+          <text class="t" x="645" y="54">Classification</text>
+          <text class="s" x="645" y="78">test issue</text>
+          <text class="s" x="645" y="96">flaky test</text>
+          <text class="s" x="645" y="114">product bug</text>
+          <text class="s" x="645" y="132">expected new behavior</text>
+
+          <rect class="node" x="540" y="160" width="210" height="52" rx="8"/>
+          <text class="t" x="645" y="182">Ticket system</text>
+          <text class="s" x="645" y="200">open new · verify · close</text>
+
+          <rect class="node ok" x="540" y="226" width="210" height="70" rx="8"/>
+          <text class="t" x="645" y="248">Fix PR</text>
+          <text class="s" x="645" y="267">rerun failed tests</text>
+          <text class="s" x="645" y="284">attach evidence to PR</text>
+
+          <path class="line" d="M500 88 H540" marker-end="url(#arrow)"/>
+          <path class="line" d="M500 186 H540" marker-end="url(#arrow)"/>
+          <path class="line" d="M500 261 H540" marker-end="url(#arrow)"/>
+        </svg>
+      </figure>
+
+      <div class="grid">
+        <article class="card"><h4>Cross-source investigation</h4><p>Joins the test report with test, product and infra logs, plus test and product code, to find the real cause of each failure.</p></article>
+        <article class="card"><h4>Root-cause clustering</h4><p>Separates one shared dependency failure from many separate ones, and groups failed tests by their actual issue.</p></article>
+        <article class="card"><h4>History &amp; tickets</h4><p>Uses run history to detect flaky tests. Matches issues to open tickets, opens new ones, and verifies and closes fixed ones.</p></article>
+        <article class="card"><h4>Auto-fix with evidence</h4><p>Opens a PR with the fix, reruns the failed tests, and attaches the evidence to the PR.</p></article>
+      </div>
+      <p class="impact"><strong>Impact:</strong> <span class="todo">add outcome / numbers (e.g. triage time per night before → after, % issues auto-classified)</span></p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Built with plain HTML, CSS &amp; JS · Hosted on GitHub Pages</p>
+  </footer>
+</body>
+</html>
